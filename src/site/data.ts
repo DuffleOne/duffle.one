@@ -104,6 +104,7 @@ export const SITE = {
 	// plus later additions. The landing shows one at a time, shuffled
 	// fresh on every visit.
 	quotePool: [
+		"All of her teeth are wisdom teeth.",
 		"At museums, she's allowed to touch the art.",
 		"Both sides of her pillow are cool.",
 		"Even her enemies list her as their emergency contact.",
@@ -136,6 +137,7 @@ export const SITE = {
 		"She once visited the Virgin Islands. Now they just call them the Islands.",
 		"She once went to Burger King and ordered a Big Mac, and got one.",
 		"She once won a bet against Superman. Now Superman has to wear his underwear on the outside.",
+		"She only has finished business.",
 		"She's a lover, not a fighter. But she is also a fighter, so don't get any ideas.",
 		"The last time she flirted with danger, danger got clingy.",
 		"The police often question her, just because they find her interesting.",
