@@ -1416,6 +1416,8 @@
 		 *  images       every photo of them, first one leads
 		 *  jellycat     product page slug on jellycat.com
 		 *  wide         card spans two columns (landscape/group shots)
+ *  group        a photo of friends who already have their own card;
+ *               shown, but never counted
 		 *  leader       crown
 		 *  star         honorary member
 		 *  pending      here but not photographed yet — no images needed
@@ -1473,6 +1475,7 @@
 				thumb: "bunny_five_l.jpg",
 				images: ["bunny_five_l.jpg", "bunny_five_xl.jpg", "bunny_five_bums_line.jpg", "bunny_five_bums_pyramid.jpg", "bunny_warren_l.jpg", "bunny_warren_pile.jpg", "bunny_warren_close.jpg"],
 				wide: true,
+				group: true,
 			},
 			{
 				name: "Puddlesea",
@@ -1531,6 +1534,7 @@
 				thumb: "bunny_flufflets_l.jpg",
 				images: ["bunny_flufflets_l.jpg", "bunny_flufflets_p.jpg"],
 				wide: true,
+				group: true,
 			},
 			{
 				name: "Blossom Blush Bunny",
@@ -1614,6 +1618,7 @@
 				thumb: "drgon_four_pano_l.jpg",
 				images: ["drgon_four_pano_l.jpg"],
 				wide: true,
+				group: true,
 			},
 
 			// ─── Birds ───────────────────────────────────────
@@ -1660,6 +1665,7 @@
 				thumb: "bird_three_l.jpg",
 				images: ["bird_three_l.jpg"],
 				wide: true,
+				group: true,
 			},
 			{
 				name: "Keli Pelican",
@@ -1705,6 +1711,7 @@
 				thumb: "dog_two_l.jpg",
 				images: ["dog_two_l.jpg", "dog_two_p.jpg"],
 				wide: true,
+				group: true,
 			},
 
 			// ─── Farm ────────────────────────────────────────
@@ -1736,6 +1743,7 @@
 				thumb: "farm_three_l.jpg",
 				images: ["farm_three_l.jpg"],
 				wide: true,
+				group: true,
 			},
 
 			// ─── Sea Creatures ───────────────────────────────
@@ -1787,6 +1795,7 @@
 				thumb: "octopus_three_l.jpg",
 				images: ["octopus_three_l.jpg", "octopus_three_p.jpg"],
 				wide: true,
+				group: true,
 			},
 
 			// ─── Forest ──────────────────────────────────────
@@ -1811,6 +1820,7 @@
 				thumb: "forest_two_p.jpg",
 				images: ["forest_two_p.jpg"],
 				wide: true,
+				group: true,
 			},
 			{
 				name: "Trixiwoo Raccoon",
@@ -1916,17 +1926,20 @@
 		const thumbOf = (e) => THUMB_BASE + toWebp(e.thumb);
 		const byName = (n) => collection.find((e) => e.name === n);
 
+		const friends = collection.filter((e) => !e.group);
 		const shot = collection.filter((e) => !e.pending);
+		const shotFriends = shot.filter((e) => !e.group);
+		const solo = (e) => !e.pending && !e.group;
 		const pending = collection.filter((e) => e.pending);
 		const categories = [...new Set(collection.map((e) => e.category))];
 		const photoTotal = shot.reduce((n, e) => n + e.images.length, 0);
 
 		/* ---- Hero ---- */
-		document.getElementById("hero-count").textContent = collection.length;
-		document.getElementById("everyone-count").textContent = collection.length;
-		document.title = `The Jellycat Collection — ${collection.length} friends`;
+		document.getElementById("hero-count").textContent = friends.length;
+		document.getElementById("everyone-count").textContent = friends.length;
+		document.title = `The Jellycat Collection — ${friends.length} friends`;
 
-		[["friends", collection.length, "#ff6e85"],
+		[["friends", friends.length, "#ff6e85"],
 		["categories", categories.length, "#3fb58c"],
 		["photos", photoTotal, "#4fa7e0"]].forEach(([label, n, colour]) => {
 			const s = el("span", "stat");
@@ -1970,7 +1983,7 @@
 			const all = el("button", "chip all");
 			all.setAttribute("aria-pressed", String(activeCat === "all"));
 			all.appendChild(el("span", null, "everyone"));
-			const allN = el("span", "n", String(collection.length));
+			const allN = el("span", "n", String(friends.length));
 			allN.style.cssText = "background:rgba(255,255,255,.18);color:#fff";
 			all.appendChild(allN);
 			all.addEventListener("click", () => { activeCat = "all"; buildChips(); render(); });
@@ -1978,7 +1991,7 @@
 
 			categories.forEach((cat) => {
 				const { c, t } = catColour(cat);
-				const first = collection.find((e) => e.category === cat && !e.pending);
+				const first = collection.find((e) => e.category === cat && solo(e));
 				const btn = el("button", "chip");
 				btn.style.color = c;
 				btn.style.borderColor = activeCat === cat ? c : "var(--line)";
@@ -1993,7 +2006,7 @@
 				const label = el("span", null, cat.toLowerCase());
 				label.style.color = "var(--ink)";
 				btn.appendChild(label);
-				const n = el("span", "n", String(collection.filter((e) => e.category === cat).length));
+				const n = el("span", "n", String(friends.filter((e) => e.category === cat).length));
 				n.style.cssText = `background:${t};color:${c}`;
 				btn.appendChild(n);
 				btn.addEventListener("click", () => { activeCat = cat; buildChips(); render(); });
@@ -2027,7 +2040,7 @@
 		});
 
 		document.getElementById("surprise").addEventListener("click", () => {
-			const pool = shot;
+			const pool = shotFriends;
 			openLightbox(pool[Math.floor(Math.random() * pool.length)], 0);
 		});
 
@@ -2097,7 +2110,7 @@
 			}
 			row.appendChild(pill);
 			body.appendChild(row);
-			body.appendChild(el("div", "card-sub", entry.description || entry.type || ""));
+			body.appendChild(el("div", "card-sub", entry.description || entry.type || (entry.group ? "group shot" : "")));
 
 			card.appendChild(wrap);
 			card.appendChild(body);
@@ -2132,8 +2145,8 @@
 
 			const note = document.getElementById("grid-count");
 			note.textContent = query || activeCat !== "all"
-				? `${list.length} of ${shot.length} photographed`
-				: `${shot.length} photographed`;
+				? `${list.filter((e) => !e.group).length} of ${shotFriends.length} photographed`
+				: `${shotFriends.length} photographed`;
 		}
 
 		/* ---- Pending ---- */
@@ -2173,7 +2186,7 @@
 			if (e.story || e.description) body.appendChild(el("p", null, e.story || e.description));
 
 			const pills = el("div", "meta-pills");
-			[["photos", e.images.length], ["category", e.category.toLowerCase()], ["rank", "1 of " + collection.length]]
+			[["photos", e.images.length], ["category", e.category.toLowerCase()], ["rank", "1 of " + friends.length]]
 				.forEach(([k, v]) => {
 					const p = el("span", "meta-pill");
 					p.appendChild(el("span", null, k));
@@ -2189,7 +2202,7 @@
 		/* ---- Fluff facts ---- */
 		(function facts() {
 			const counts = categories
-				.map((cat) => ({ cat, n: collection.filter((e) => e.category === cat).length }))
+				.map((cat) => ({ cat, n: friends.filter((e) => e.category === cat).length }))
 				.sort((a, b) => b.n - a.n);
 			const max = counts[0].n;
 			const chart = document.getElementById("chart");
@@ -2202,7 +2215,7 @@
 			counts.forEach(({ cat, n }) => {
 				const { c } = catColour(cat);
 				const col = el("div", "bar-col");
-				const first = collection.find((e) => e.category === cat && !e.pending);
+				const first = collection.find((e) => e.category === cat && solo(e));
 				if (first) {
 					const img = el("img");
 					img.src = thumbOf(first);
@@ -2270,7 +2283,7 @@
 			cat.style.cssText = `position:static;align-self:flex-start;background:${t};color:${c}`;
 
 			document.getElementById("lb-name").textContent = e.name;
-			document.getElementById("lb-species").textContent = e.type || e.description || "";
+			document.getElementById("lb-species").textContent = e.type || e.description || (e.group ? "group shot" : "");
 			document.getElementById("lb-desc").textContent =
 				e.story || (e.type && e.description ? e.description : "");
 
@@ -2280,6 +2293,7 @@
 			["photos", e.images.length],
 			e.type ? ["the official one", e.type.toLowerCase()] : null,
 			e.leader ? ["rank", "leader of the group"] : null,
+			e.group ? ["counted", "already, one by one"] : null,
 			e.star ? ["status", "honorary member"] : null]
 				.filter(Boolean).forEach(([k, v]) => {
 					const row = el("div");
