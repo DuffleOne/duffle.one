@@ -56,7 +56,7 @@ export const SITE = {
 		"right way over easy way",
 		"all lowercase, on purpose",
 		"still not a morning person",
-		"58 jellycats and counting",
+		"51 jellycats and counting",
 	],
 
 	// In the order the landing lists them. It adds email on the end and
@@ -93,8 +93,8 @@ export const SITE = {
 		},
 		{
 			id: "jellycats", name: "Jellycats",
-			blurb: "all 58 of them",
-			description: "58 plushies across eight categories: Bunnies, Dragons, Birds, Dogs, Farm, Sea Creatures, Forest, plus a few honorary members. Click any thumbnail for the full-size shot.",
+			blurb: "all 51 of them",
+			description: "51 plushies across eight categories: Bunnies, Dragons, Birds, Dogs, Farm, Sea Creatures, Forest, plus a few honorary members. Click any thumbnail for the full-size shot.",
 			year: "2023", tag: "archive", href: "/jellycats.html",
 			tech: ["photo", "vanilla css", "vanity"],
 		},
